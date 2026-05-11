@@ -249,6 +249,90 @@
 
     <div class="card">
 
+      <h2>Gestió d'alumnes</h2>
+
+      <div class="grid">
+
+        <div>
+          <label>Codi</label>
+          <input type="text" id="newCode" placeholder="A107">
+        </div>
+
+        <div>
+          <label>Nom</label>
+          <input type="text" id="newName" placeholder="Nom alumne">
+        </div>
+
+        <div>
+          <label>Classe</label>
+          <input type="text" id="newClass" placeholder="2A">
+        </div>
+
+      </div>
+
+      <button onclick="addStudent()">
+        Afegir alumne
+      </button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Codi</th>
+            <th>Nom</th>
+            <th>Classe</th>
+            <th>Respost</th>
+            <th>Accions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsBody"></tbody>
+      </table>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Resultats</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Codi</th>
+            <th>Classe</th>
+            <th>Preguntes</th>
+            <th>Accions</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+
+    </div>
+
+    <div class="card hidden" id="responseDetailCard">
+
+      <h2>Detall de respostes</h2>
+
+      <div id="responseDetail"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+      <div class="stat-card">
+        <div>Respostes rebudes</div>
+        <div class="stat-number" id="totalResponses">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div>Participació</div>
+        <div class="stat-number" id="participation">0%</div>
+      </div>
+
+    </div>
+
+    <div class="card">
+
       <h2>Resultats</h2>
 
       <table>
@@ -497,20 +581,134 @@ function renderAdmin() {
 
   document.getElementById('participation').textContent = `${participation}%`;
 
+  renderStudentsTable();
+  renderResponsesTable();
+}
+
+function renderStudentsTable() {
+
   let rows = '';
 
-  responses.forEach(response => {
+  students.forEach((student, index) => {
+
+    rows += `
+      <tr>
+        <td>${student.code}</td>
+        <td>${student.name}</td>
+        <td>${student.class}</td>
+        <td>${student.responded ? 'Sí' : 'No'}</td>
+        <td>
+          <button onclick="deleteStudent(${index})">
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('studentsBody').innerHTML = rows;
+}
+
+function renderResponsesTable() {
+
+  let rows = '';
+
+  responses.forEach((response, index) => {
 
     rows += `
       <tr>
         <td>${response.code}</td>
         <td>${response.class}</td>
         <td>${response.answers.length}</td>
+        <td>
+          <button onclick="viewResponse(${index})">
+            Veure respostes
+          </button>
+        </td>
       </tr>
     `;
   });
 
   document.getElementById('resultsBody').innerHTML = rows;
+}
+
+function addStudent() {
+
+  const code = document.getElementById('newCode').value.trim();
+  const name = document.getElementById('newName').value.trim();
+  const studentClass = document.getElementById('newClass').value.trim();
+
+  if (!code || !name || !studentClass) {
+    alert('Has d’omplir tots els camps');
+    return;
+  }
+
+  const exists = students.find(s => s.code === code);
+
+  if (exists) {
+    alert('Aquest codi ja existeix');
+    return;
+  }
+
+  students.push({
+    code,
+    name,
+    class: studentClass,
+    responded: false
+  });
+
+  document.getElementById('newCode').value = '';
+  document.getElementById('newName').value = '';
+  document.getElementById('newClass').value = '';
+
+  renderAdmin();
+}
+
+function deleteStudent(index) {
+
+  const confirmDelete = confirm('Segur que vols eliminar aquest alumne?');
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  students.splice(index, 1);
+
+  renderAdmin();
+}
+
+function viewResponse(index) {
+
+  const response = responses[index];
+
+  let html = `
+    <div class="badge">
+      Alumne: ${response.code}
+    </div>
+
+    <div class="badge">
+      Classe: ${response.class}
+    </div>
+  `;
+
+  response.answers.forEach((answer, i) => {
+
+    html += `
+      <div class="question">
+        <div class="question-title">
+          ${i + 1}. ${QUESTIONS[i]}
+        </div>
+
+        <div>
+          ${answer.join(', ')}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('responseDetailCard').classList.remove('hidden');
+
+  document.getElementById('responseDetail').innerHTML = html;
 }
 
 </script>
