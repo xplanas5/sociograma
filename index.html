@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CESC-ESO</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 32px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: #111827;
+      color: white;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .question {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      background: #fafafa;
+    }
+
+    .question-title {
+      font-weight: bold;
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .success {
+      padding: 20px;
+      border-radius: 12px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: bold;
+    }
+
+    .error {
+      padding: 12px;
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    th,
+    td {
+      border: 1px solid #e5e7eb;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f9fafb;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      font-size: 13px;
+      margin-right: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="loginView" class="card">
+
+    <h1>CESC-ESO</h1>
+
+    <p>
+      Aplicació sociomètrica digital.
+    </p>
+
+    <div class="topbar">
+      <button onclick="showStudentLogin()">
+        Alumne
+      </button>
+
+      <button onclick="showAdminLogin()">
+        Administrador
+      </button>
+    </div>
+
+    <div id="studentLogin">
+
+      <label>Codi personal</label>
+
+      <input
+        type="text"
+        id="studentCode"
+        placeholder="Exemple: A102"
+      />
+
+      <button onclick="loginStudent()">
+        Entrar a l'enquesta
+      </button>
+
+    </div>
+
+    <div id="adminLogin" class="hidden">
+
+      <label>Usuari</label>
+
+      <input
+        type="text"
+        id="adminUser"
+        value="admin"
+      />
+
+      <label>Contrasenya</label>
+
+      <input
+        type="password"
+        id="adminPassword"
+        value="admin123"
+      />
+
+      <button onclick="loginAdmin()">
+        Entrar al panell
+      </button>
+
+    </div>
+
+    <div id="message"></div>
+
+  </div>
+
+  <div id="surveyView" class="hidden"></div>
+
+  <div id="adminView" class="hidden">
+
+    <div class="stats">
+
+      <div class="stat-card">
+        <div>Total alumnes</div>
+        <div class="stat-number" id="totalStudents">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div>Respostes rebudes</div>
+        <div class="stat-number" id="totalResponses">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div>Participació</div>
+        <div class="stat-number" id="participation">0%</div>
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Resultats</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Codi</th>
+            <th>Classe</th>
+            <th>Preguntes contestades</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const QUESTIONS = [
+  'Em cau bé',
+  'No em cau bé',
+  'Fa córrer rumors',
+  'Ajuda els altres',
+  'Dóna empentes',
+  'No deixa participar',
+  'Anima els altres',
+  'Insulta',
+  'A qui donen empentes?',
+  'A qui insulten o ridiculitzen?',
+  'A qui no deixen participar?',
+  'Els meus amics / amigues'
+];
+
+const students = [
+  { code: 'A101', name: 'Anna', class: '2A', responded: false },
+  { code: 'A102', name: 'Marc', class: '2A', responded: false },
+  { code: 'A103', name: 'Júlia', class: '2A', responded: false },
+  { code: 'A104', name: 'Nil', class: '2A', responded: false },
+  { code: 'A105', name: 'Clara', class: '2A', responded: false },
+  { code: 'A106', name: 'Pau', class: '2A', responded: false }
+];
+
+const responses = [];
+
+let currentStudent = null;
+
+function showMessage(text, type = 'error') {
+
+  document.getElementById('message').innerHTML = `
+    <div class="${type}">
+      ${text}
+    </div>
+  `;
+}
+
+function clearMessage() {
+  document.getElementById('message').innerHTML = '';
+}
+
+function showStudentLogin() {
+
+  document.getElementById('studentLogin').classList.remove('hidden');
+  document.getElementById('adminLogin').classList.add('hidden');
+
+  clearMessage();
+}
+
+function showAdminLogin() {
+
+  document.getElementById('studentLogin').classList.add('hidden');
+  document.getElementById('adminLogin').classList.remove('hidden');
+
+  clearMessage();
+}
+
+function loginStudent() {
+
+  clearMessage();
+
+  const code = document.getElementById('studentCode').value.trim();
+
+  const student = students.find(s => s.code === code);
+
+  if (!student) {
+    showMessage('Codi incorrecte');
+    return;
+  }
+
+  if (student.responded) {
+    showMessage('Aquest alumne ja ha respost l’enquesta');
+    return;
+  }
+
+  currentStudent = student;
+
+  renderSurvey();
+}
+
+function renderSurvey() {
+
+  document.getElementById('loginView').classList.add('hidden');
+
+  const survey = document.getElementById('surveyView');
+
+  survey.classList.remove('hidden');
+
+  let html = `
+    <div class="card">
+      <h1>Qüestionari CESC-ESO</h1>
+
+      <div class="badge">
+        Alumne: ${currentStudent.name}
+      </div>
+
+      <div class="badge">
+        Classe: ${currentStudent.class}
+      </div>
+    </div>
+  `;
+
+  QUESTIONS.forEach((question, index) => {
+
+    html += `
+      <div class="question">
+
+        <div class="question-title">
+          ${index + 1}. ${question}
+        </div>
+
+        <div class="grid">
+    `;
+
+    for (let i = 0; i < 3; i++) {
+
+      html += `
+        <select data-question="${index}">
+          <option value="">Selecciona alumne</option>
+      `;
+
+      students
+        .filter(s => s.code !== currentStudent.code)
+        .forEach(student => {
+
+          html += `
+            <option value="${student.code}">
+              ${student.code} - ${student.name}
+            </option>
+          `;
+        });
+
+      html += '</select>';
+    }
+
+    html += `
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <button onclick="submitSurvey()">
+      Enviar respostes
+    </button>
+  `;
+
+  survey.innerHTML = html;
+}
+
+function submitSurvey() {
+
+  const questionBlocks = document.querySelectorAll('.question');
+
+  const answers = [];
+
+  for (let block of questionBlocks) {
+
+    const selects = block.querySelectorAll('select');
+
+    const values = [];
+
+    selects.forEach(select => {
+      values.push(select.value);
+    });
+
+    if (values.includes('')) {
+      alert('Has de respondre totes les preguntes');
+      return;
+    }
+
+    const unique = [...new Set(values)];
+
+    if (unique.length !== 3) {
+      alert('No pots repetir alumnes dins la mateixa pregunta');
+      return;
+    }
+
+    answers.push(values);
+  }
+
+  responses.push({
+    code: currentStudent.code,
+    class: currentStudent.class,
+    answers,
+    timestamp: new Date()
+  });
+
+  currentStudent.responded = true;
+
+  document.getElementById('surveyView').innerHTML = `
+    <div class="success">
+      Respostes enregistrades correctament.
+    </div>
+  `;
+}
+
+function loginAdmin() {
+
+  const user = document.getElementById('adminUser').value;
+  const password = document.getElementById('adminPassword').value;
+
+  if (user !== 'admin' || password !== 'admin123') {
+    showMessage('Credencials incorrectes');
+    return;
+  }
+
+  document.getElementById('loginView').classList.add('hidden');
+
+  renderAdmin();
+}
+
+function renderAdmin() {
+
+  const adminView = document.getElementById('adminView');
+
+  adminView.classList.remove('hidden');
+
+  document.getElementById('totalStudents').textContent = students.length;
+  document.getElementById('totalResponses').textContent = responses.length;
+
+  const participation = Math.round(
+    (responses.length / students.length) * 100
+  );
+
+  document.getElementById('participation').textContent = `${participation}%`;
+
+  let rows = '';
+
+  responses.forEach(response => {
+
+    rows += `
+      <tr>
+        <td>${response.code}</td>
+        <td>${response.class}</td>
+        <td>${response.answers.length}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('resultsBody').innerHTML = rows;
+}
+
+</script>
+
+</body>
+</html>
